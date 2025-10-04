@@ -28,6 +28,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.access_control import has_access, has_permission
+from open_webui.utils.url_validator import validate_model_url
 from open_webui.config import BYPASS_ADMIN_ACCESS_CONTROL, STATIC_DIR
 
 log = logging.getLogger(__name__)
@@ -85,6 +86,10 @@ async def create_new_model(
         )
 
     else:
+        # Validate URL whitelist for direct connections
+        if hasattr(form_data, "base_url") and form_data.base_url:
+            validate_model_url(form_data.base_url, form_data.id)
+
         model = Models.insert_new_model(form_data, user.id)
         if model:
             return model
